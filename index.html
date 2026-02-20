@@ -1217,52 +1217,71 @@
 </footer>
 
 <script>
-  // ── Scroll Fade-in ──
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
-
-  // ── Contact Form Validation & mailto ──
-  const form = document.getElementById('contactForm');
-
-  function validate(id, groupId, checkFn) {
-    const val = document.getElementById(id).value.trim();
-    const group = document.getElementById(groupId);
-    if (!checkFn(val)) {
-      group.classList.add('has-error');
-      return false;
+ // ── Scroll Fade-in ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      obs.unobserve(e.target);
     }
-    group.classList.remove('has-error');
-    return true;
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+// ── Contact Form Validation ──
+const form = document.getElementById('contactForm');
+
+function validate(id, groupId, checkFn) {
+  const val = document.getElementById(id).value.trim();
+  const group = document.getElementById(groupId);
+  if (!checkFn(val)) {
+    group.classList.add('has-error');
+    return false;
   }
+  group.classList.remove('has-error');
+  return true;
+}
 
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
 
-    const v1 = validate('fname', 'fg-name', v => v.length >= 2);
-    const v2 = validate('femail', 'fg-email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
-    const v3 = validate('fsubject', 'fg-subject', v => v !== '');
-    const v4 = validate('fmsg', 'fg-msg', v => v.length >= 20);
+  const v1 = validate('fname', 'fg-name', v => v.length >= 2);
+  const v2 = validate('femail', 'fg-email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  const v3 = validate('fsubject', 'fg-subject', v => v !== '');
+  const v4 = validate('fmsg', 'fg-msg', v => v.length >= 20);
 
-    // phone optional but validate format if filled
-    const phone = document.getElementById('fphone').value.trim();
-    let v5 = true;
-    if (phone) {
-      v5 = validate('fphone', 'fg-phone', () => /^[\d\s\+\-\(\)]{7,15}$/.test(phone));
-    }
-
-    if (!v1 || !v2 || !v3 || !v4 || !v5) return;
-    // Show success
-    document.getElementById('formSuccess').style.display = 'block';
-    form.reset();
-    setTimeout(() => { document.getElementById('formSuccess').style.display = 'none'; }, 6000);
+  // Phone optional but validate format if filled
+  const v5 = validate('fphone', 'fg-phone', v => {
+    return v === '' || /^[\d\s\+\-\(\)]{7,15}$/.test(v);
   });
-  ['fname','femail','fsubject','fmsg'].forEach(id => {
-    document.getElementById(id).addEventListener('input', function() {
-      this.closest('.form-group').classList.remove('has-error');
-    });
+
+  // Program of Interest optional but validate if filled
+  const v6 = validate('fprog', 'fg-program', v => {
+    return v === '' || v !== '';
   });
+
+  if (!v1 || !v2 || !v3 || !v4 || !v5 || !v6) return;
+
+  // Show success
+  document.getElementById('formSuccess').style.display = 'block';
+  form.reset();
+  setTimeout(() => {
+    document.getElementById('formSuccess').style.display = 'none';
+  }, 6000);
+});
+
+// Remove error class on input/select change
+['fname','femail','fsubject','fmsg','fphone','fprog'].forEach(id => {
+  document.getElementById(id).addEventListener('input', function() {
+    this.closest('.form-group').classList.remove('has-error');
+  });
+  // For select dropdowns
+  document.getElementById(id).addEventListener('change', function() {
+    this.closest('.form-group').classList.remove('has-error');
+  });
+});
 </script>
 </body>
 </html>
+
